@@ -1,0 +1,1453 @@
+x<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HealthPlus (Help+) - Postnatal Care System</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-blue: #0066CC;
+            --secondary-blue: #4A90E2;
+            --light-blue: #E8F4F8;
+            --dark-blue: #003D7A;
+            --accent-blue: #00A3E0;
+            --text-dark: #1a1a1a;
+            --text-gray: #666666;
+            --white: #FFFFFF;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Arial', sans-serif;
+            overflow: hidden;
+            background: var(--white);
+            color: var(--text-dark);
+            height: 100vh;
+            width: 100vw;
+        }
+
+        .presentation {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+        }
+
+        .slide {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            display: none;
+            padding: 40px 60px 80px 60px;
+            /* Reduced overall padding for more space */
+            /* Added bottom padding for navigation */
+            opacity: 0;
+            background: var(--white);
+            overflow-y: hidden;
+            /* Prevent scrolling as per user request */
+        }
+
+        .slide.active {
+            display: block;
+            opacity: 1;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes drawLine {
+            from {
+                width: 0;
+            }
+
+            to {
+                width: 100%;
+            }
+        }
+
+        /* Cascading animation classes */
+        .cascade-item {
+            opacity: 0;
+            animation: slideInUp 0.6s ease-out forwards;
+        }
+
+        .cascade-delay-1 {
+            animation-delay: 0.3s;
+        }
+
+        .cascade-delay-2 {
+            animation-delay: 0.6s;
+        }
+
+        .cascade-delay-3 {
+            animation-delay: 0.9s;
+        }
+
+        .cascade-delay-4 {
+            animation-delay: 1.2s;
+        }
+
+        .cascade-delay-5 {
+            animation-delay: 1.5s;
+        }
+
+        .cascade-delay-6 {
+            animation-delay: 1.8s;
+        }
+
+        /* Header Styles */
+        .slide-header {
+            border-bottom: 4px solid var(--primary-blue);
+            padding-bottom: 15px;
+            margin-bottom: 35px;
+            position: relative;
+            animation: slideInLeft 0.8s ease-out;
+        }
+
+        .slide-header::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            height: 4px;
+            background: var(--accent-blue);
+            animation: drawLine 1s ease-out 0.3s both;
+        }
+
+        .slide-header h1 {
+            font-size: 2.8em;
+            color: var(--primary-blue);
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .slide-header h2 {
+            font-size: 2.3em;
+            color: var(--primary-blue);
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .slide-subtitle {
+            font-size: 1.3em;
+            color: var(--text-gray);
+            margin-top: 10px;
+            animation: slideInLeft 0.8s ease-out 0.2s both;
+        }
+
+        /* Title Slide */
+        .title-slide {
+            display: flex;
+            background: linear-gradient(135deg, var(--light-blue) 0%, var(--white) 100%);
+            position: relative;
+            padding: 40px 80px 80px 80px;
+            /* Reduced bottom padding for nav */
+        }
+
+        .title-slide-content {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            align-items: center;
+            justify-content: center;
+            text-align: left;
+        }
+
+        .title-slide .logo-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding-right: 40px;
+            animation: slideInLeft 0.8s ease-out;
+        }
+
+        .title-slide .logo-container img {
+            max-width: 100%;
+            max-height: 80vh;
+            /* Constraint for full screen fit */
+            width: auto;
+            height: auto;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0, 102, 204, 0.15);
+        }
+
+        .title-slide .text-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            animation: slideInRight 0.8s ease-out;
+        }
+
+        .title-slide .main-title {
+            font-size: 3.5em;
+            color: var(--primary-blue);
+            font-weight: 700;
+            margin-bottom: 20px;
+            line-height: 1.2;
+            animation: slideInUp 0.8s ease-out 0.2s both;
+        }
+
+        .title-slide .subtitle {
+            font-size: 1.6em;
+            color: var(--dark-blue);
+            margin-bottom: 15px;
+            animation: slideInUp 0.8s ease-out 0.4s both;
+        }
+
+        .title-slide .institution {
+            font-size: 1.3em;
+            color: var(--text-gray);
+            margin-top: 30px;
+            animation: slideInUp 0.8s ease-out 0.6s both;
+        }
+
+
+
+        .title-slide .main-title {
+            font-size: 3.5em;
+            color: var(--primary-blue);
+            font-weight: 700;
+            margin-bottom: 20px;
+            line-height: 1.2;
+            animation: slideInUp 0.8s ease-out 0.2s both;
+        }
+
+        .title-slide .subtitle {
+            font-size: 1.6em;
+            color: var(--dark-blue);
+            margin-bottom: 15px;
+            animation: slideInUp 0.8s ease-out 0.4s both;
+        }
+
+        .title-slide .institution {
+            font-size: 1.3em;
+            color: var(--text-gray);
+            margin-top: 30px;
+            animation: slideInUp 0.8s ease-out 0.6s both;
+        }
+
+        /* Content Sections */
+        .content-section {
+            animation: slideInUp 0.8s ease-out 0.3s both;
+        }
+
+        .content-text {
+            font-size: 1.1em;
+            line-height: 1.7;
+            color: var(--text-dark);
+            margin-bottom: 25px;
+        }
+
+        /* Statistics Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .stat-card {
+            background: var(--light-blue);
+            border-left: 5px solid var(--primary-blue);
+            padding: 25px;
+            border-radius: 8px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 102, 204, 0.15);
+        }
+
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: 700;
+            color: var(--primary-blue);
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: var(--text-dark);
+            line-height: 1.5;
+        }
+
+        /* Two Column Layout */
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-top: 30px;
+        }
+
+        .column {
+            animation: slideInUp 0.8s ease-out both;
+        }
+
+        .column:nth-child(1) {
+            animation-delay: 0.3s;
+        }
+
+        .column:nth-child(2) {
+            animation-delay: 0.5s;
+        }
+
+        /* Problem Boxes */
+        .problem-box {
+            background: var(--white);
+            border: 2px solid var(--secondary-blue);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .problem-box:hover {
+            border-color: var(--primary-blue);
+            box-shadow: 0 5px 15px rgba(0, 102, 204, 0.1);
+            transform: translateX(5px);
+        }
+
+        .problem-title {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: var(--primary-blue);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .problem-title i {
+            color: var(--primary-blue);
+        }
+
+        .problem-text {
+            font-size: 0.9em;
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+
+        /* Objectives List */
+        .objectives-list {
+            list-style: none;
+            padding: 0;
+            margin-top: 25px;
+        }
+
+        .objectives-list li {
+            font-size: 1.05em;
+            color: var(--text-dark);
+            padding: 18px 18px 18px 55px;
+            margin-bottom: 12px;
+            background: var(--light-blue);
+            border-radius: 8px;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .objectives-list li:hover {
+            background: var(--secondary-blue);
+            color: var(--white);
+            transform: translateX(10px);
+        }
+
+        .objectives-list li::before {
+            content: '';
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 10px;
+            height: 10px;
+            background: var(--primary-blue);
+            border-radius: 50%;
+        }
+
+        .objectives-list li:hover::before {
+            background: var(--white);
+        }
+
+        /* Architecture Cards */
+        .architecture-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .arch-card {
+            background: var(--white);
+            border: 2px solid var(--secondary-blue);
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .arch-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 30px rgba(0, 102, 204, 0.2);
+            border-color: var(--primary-blue);
+        }
+
+        .arch-icon {
+            width: 70px;
+            height: 70px;
+            background: var(--light-blue);
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2em;
+            color: var(--primary-blue);
+            transition: all 0.3s ease;
+        }
+
+        .arch-card:hover .arch-icon {
+            background: var(--primary-blue);
+            color: var(--white);
+            transform: rotate(360deg);
+        }
+
+        .arch-title {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: var(--primary-blue);
+            margin-bottom: 12px;
+        }
+
+        .arch-desc {
+            font-size: 0.9em;
+            color: var(--text-gray);
+            line-height: 1.5;
+        }
+
+        /* Table Styles */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 25px;
+            animation: slideInUp 0.8s ease-out 0.4s both;
+        }
+
+        .data-table thead {
+            background: var(--primary-blue);
+            color: var(--white);
+        }
+
+        .data-table th {
+            padding: 10px 15px;
+            text-align: left;
+            font-size: 1.1em;
+            font-weight: 600;
+        }
+
+        .data-table td {
+            padding: 10px 15px;
+            border-bottom: 1px solid var(--light-blue);
+            font-size: 1em;
+            color: var(--text-dark);
+        }
+
+        .data-table tbody tr {
+            transition: all 0.3s ease;
+        }
+
+        .data-table tbody tr:hover {
+            background: var(--light-blue);
+            transform: scale(1.01);
+        }
+
+        /* Chart Container */
+        .chart-container {
+            width: 100%;
+            max-width: 700px;
+            height: 450px;
+            /* Reduced height for better fit */
+            margin: 30px auto;
+            padding: 25px;
+            background: var(--white);
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0, 102, 204, 0.1);
+            animation: scaleIn 0.8s ease-out 0.5s both;
+        }
+
+        /* Image Container */
+        .image-container {
+            margin: 30px 0;
+            text-align: center;
+            animation: scaleIn 0.8s ease-out 0.5s both;
+        }
+
+        .image-container img {
+            max-width: 100%;
+            max-height: 60vh;
+            /* Use viewport height for better fit */
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0, 102, 204, 0.15);
+        }
+
+        /* Results Grid */
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--secondary-blue) 100%);
+            color: var(--white);
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .result-card:hover {
+            transform: scale(1.05);
+        }
+
+        .result-value {
+            font-size: 3em;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .result-label {
+            font-size: 1.15em;
+            opacity: 0.95;
+        }
+
+        /* Key Findings */
+        .findings-list {
+            list-style: none;
+            padding: 0;
+            margin-top: 25px;
+        }
+
+        .findings-list li {
+            font-size: 1.05em;
+            color: var(--text-dark);
+            padding: 18px 18px 18px 65px;
+            margin-bottom: 15px;
+            background: var(--light-blue);
+            border-left: 5px solid var(--primary-blue);
+            border-radius: 8px;
+            position: relative;
+        }
+
+        .findings-list li::before {
+            content: '\f00c';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.5em;
+            color: var(--primary-blue);
+        }
+
+        /* Impact Grid */
+        .impact-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .impact-card {
+            background: var(--white);
+            border: 2px solid var(--secondary-blue);
+            border-radius: 12px;
+            padding: 25px;
+            display: flex;
+            align-items: flex-start;
+            gap: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .impact-card:hover {
+            border-color: var(--primary-blue);
+            box-shadow: 0 8px 25px rgba(0, 102, 204, 0.15);
+            transform: translateY(-5px);
+        }
+
+        .impact-icon {
+            width: 55px;
+            height: 55px;
+            background: var(--light-blue);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8em;
+            color: var(--primary-blue);
+            flex-shrink: 0;
+        }
+
+        .impact-content h3 {
+            font-size: 1.3em;
+            color: var(--primary-blue);
+            margin-bottom: 8px;
+        }
+
+        .impact-content p {
+            font-size: 1.05em;
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+
+        /* Quote Box */
+        .quote-box {
+            background: var(--light-blue);
+            border-left: 5px solid var(--primary-blue);
+            padding: 30px;
+            margin: 30px 0;
+            border-radius: 8px;
+            font-size: 1.4em;
+            font-style: italic;
+            color: var(--dark-blue);
+            text-align: center;
+            animation: scaleIn 0.8s ease-out 0.6s both;
+        }
+
+        /* Navigation - Fixed at bottom */
+        .nav-container {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(255, 255, 255, 0.95);
+            border-top: 2px solid var(--light-blue);
+            padding: 10px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            box-shadow: 0 -2px 10px rgba(0, 102, 204, 0.1);
+        }
+
+        .slide-counter {
+            background: var(--primary-blue);
+            padding: 8px 15px;
+            border-radius: 6px;
+            color: var(--white);
+            font-size: 0.9em;
+            font-weight: 600;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .nav-btn {
+            background: var(--primary-blue);
+            border: none;
+            color: var(--white);
+            padding: 8px 20px;
+            font-size: 0.9em;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .nav-btn:hover {
+            background: var(--dark-blue);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 102, 204, 0.3);
+        }
+
+        .emphasis {
+            color: var(--primary-blue);
+            font-weight: 600;
+        }
+
+        /* Context Box */
+        .context-box {
+            background: var(--light-blue);
+            border-left: 4px solid var(--primary-blue);
+            padding: 20px 25px;
+            border-radius: 8px;
+            margin: 20px 0;
+            font-size: 0.9em;
+            line-height: 1.7;
+            animation: slideInLeft 0.6s ease-out 0.4s both;
+        }
+
+        /* Three column grid */
+        .three-column {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="presentation">
+        <!-- Slide 1: Title -->
+        <div class="slide active title-slide">
+            <div class="title-slide-content">
+                <div class="logo-container">
+                    <!-- Cover page image -->
+                    <img src="assets/cover-image.png" alt="HealthPlus Cover">
+                </div>
+                <div class="text-container">
+                    <div class="main-title">🩺 HealthPlus (Help+):</div>
+                    <div class="subtitle">(Doctor–Mother–Cloud Communication System for Postnatal Infant Monitoring)</div>
+                    <div class="institution">
+                        Name: Trust Sibanda<br>
+                        Student Number: 221026666<br>
+                        Institution: University of Johannesburg
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 2: Background / Context -->
+        <div class="slide">
+            <div class="slide-header">
+                <h2>⸻</h2>
+                <h2>🔶 1. Background</h2>
+            </div>
+            <div class="content-section">
+                <div class="content-text">
+                    Postnatal care remains one of the most neglected stages of healthcare in developing countries.
+                </div>
+                <div class="content-text">
+                    <strong>Key Facts:</strong>
+                </div>
+                <ul class="objectives-list">
+                    <li class="cascade-item cascade-delay-1">In South Africa, over 40% of mothers fail to return for postnatal check-ups after childbirth.</li>
+                    <li class="cascade-item cascade-delay-2">Early signs of infant health issues — such as fever, dehydration, or feeding problems — are often missed or detected too late.</li>
+                    <li class="cascade-item cascade-delay-3">Communication breakdowns between mothers and healthcare professionals delay intervention and treatment.</li>
+                    <li class="cascade-item cascade-delay-4">These gaps contribute to preventable infant complications, increased mortality risks, and emotional distress for both mothers and caregivers.</li>
+                </ul>
+                <div class="content-text">
+                    <img src="assets/visual1-problem-flow.png" alt="Problem Flow Visualization" style="max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 5px 20px rgba(0, 102, 204, 0.15);">
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 3: Problem Statement -->
+        <div class="slide">
+            <div class="slide-header">
+                <h2>⸻</h2>
+                <h2>🧭 2. Problem Statement</h2>
+            </div>
+            <div class="content-section">
+                <div class="content-text">
+                    After hospital discharge, many mothers lose regular contact with healthcare professionals. The absence of a reliable, continuous communication link results in:
+                </div>
+                <ul class="objectives-list">
+                    <li class="cascade-item cascade-delay-1">Missed detection of critical infant health warning signs.</li>
+                    <li class="cascade-item cascade-delay-2">Dependence on delayed or skipped physical follow-up visits.</li>
+                    <li class="cascade-item cascade-delay-3">Lack of a simple, accessible platform for daily infant health reporting and medical guidance.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 4: Aim and Objectives -->
+        <div class="slide">
+            <div class="slide-header">
+                <h2>⸻</h2>
+                <h2>🎯 3. Aim and Objectives</h2>
+            </div>
+            <div class="content-section">
+                <div class="content-text">
+                    <strong>Aim</strong>
+                </div>
+                <div class="content-text">
+                    To design and implement a Doctor–Mother–Cloud communication system that enables continuous postnatal infant monitoring, early risk detection, and emergency response through web and mobile interfaces.
+                </div>
+                <div class="content-text">
+                    <strong>Objectives</strong>
+                </div>
+                <ol class="objectives-list">
+                    <li class="cascade-item cascade-delay-1">Develop three interconnected subsystems: Doctor (Web), Mother (App), and Cloud (Backend).</li>
+                    <li class="cascade-item cascade-delay-2">Allow doctors to create daily infant health questionnaires and mothers to complete these assessments through the app.</li>
+                    <li class="cascade-item cascade-delay-3">Integrate real-time alert notifications for emergency conditions using Firebase Cloud Messaging (FCM).</li>
+                    <li class="cascade-item cascade-delay-4">Ensure data confidentiality and security via Firebase Authentication and Firestore Rules.</li>
+                    <li class="cascade-item cascade-delay-5">Evaluate usability, reliability, performance, and accuracy through testing and simulation.</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- Slide 5: Proposed Solution -->
+        <div class="slide">
+            <div class="slide-header">
+                <h2>⸻</h2>
+                <h2>⚙️ 4. Proposed Solution</h2>
+            </div>
+            <div class="content-section">
+                <div class="content-text">
+                    HealthPlus (Help+) is a cloud-integrated digital health platform that bridges the communication gap between doctors and mothers after childbirth.
+                </div>
+                <div class="content-text">
+                    It operates through three synchronized subsystems—Doctor, Mother, and Cloud—connected via Firebase Cloud infrastructure to ensure real-time data transfer, analysis, and feedback.
+                </div>
+                <div class="content-text">
+                    <img src="assets/visual3-architecture.png" alt="System Architecture Overview" style="max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 5px 20px rgba(0, 102, 204, 0.15);">
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 6: Doctor Subsystem -->
+        <div class="slide">
+            <div class="slide-header">
+                <h2>⸻</h2>
+                <h2>🧑🏽‍⚕️ Doctor Subsystem</h2>
+            </div>
+            <div class="content-section">
+                <div class="content-text">
+                    <strong>Platform:</strong> React.js (Web Interface)
+                </div>
+                <div class="content-text">
+                    <strong>Functions:</strong>
+                </div>
+                <ul class="objectives-list">
+                    <li class="cascade-item cascade-delay-1">Create, assign, and manage daily infant health questionnaires.</li>
+                    <li class="cascade-item cascade-delay-2">View mother responses and infant status indicators in real time.</li>
+                    <li class="cascade-item cascade-delay-3">Receive and respond to emergency alerts.</li>
+                    <li class="cascade-item cascade-delay-4">Access infant health history and trend analytics.</li>
+                </ul>
+                <div class="content-text">
+                    <strong>Key Features:</strong>
+                </div>
+                <ul class="objectives-list">
+                    <li class="cascade-item cascade-delay-5">Dashboard: Displays infant status (Green, Red, Emergency).</li>
+                    <li class="cascade-item cascade-delay-6">Alert Centre: Lists urgent notifications.</li>
+                    <li class="cascade-item cascade-delay-7">Assessment Manager: Enables creation and tracking of health questions.</li>
+                </ul>
+                <div class="content-text">
+                    <img src="assets/figure 1.png" alt="Doctor Dashboard" style="max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 5px 20px rgba(0, 102, 204, 0.15);">
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 7: Cloud Subsystem -->
+        <div class="slide">
+            <div class="slide-header">
+                <h2>⸻</h2>
+                <h2>☁️ Cloud Subsystem</h2>
+            </div>
+            <div class="content-section">
+                <div class="content-text">
+                    <strong>Platform:</strong> Firebase Firestore, Cloud Functions, Authentication, and Messaging.
+                </div>
+                <div class="content-text">
+                    <strong>Core Roles:</strong>
+                </div>
+                <ul class="objectives-list">
+                    <li class="cascade-item cascade-delay-1">Acts as the central database and intelligent classifier for all mother responses.</li>
+                    <li class="cascade-item cascade-delay-2">Determines infant health classification and triggers relevant alerts.</li>
+                    <li class="cascade-item cascade-delay-3">Maintains synchronization between Doctor and Mother apps in real time.</li>
+                    <li class="cascade-item cascade-delay-4">Enforces role-based access control and data integrity through Firestore rules.</li>
+                </ul>
+                <div class="content-text">
+                    <strong>Performance & Security Features:</strong>
+                </div>
+                <ul class="objectives-list">
+                    <li class="cascade-item cascade-delay-5">Indexed Firestore queries for fast data retrieval.</li>
+                    <li class="cascade-item cascade-delay-6">Offline caching for delayed submissions.</li>
+                    <li class="cascade-item cascade-delay-7">Real-time push notifications using FCM.</li>
+                    <li class="cascade-item cascade-delay-8">Scalable architecture supporting multi-user expansion.</li>
+                </ul>
+                <div class="content-text">
+                    <img src="assets/figure 2.png" alt="Cloud System Architecture" style="max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 5px 20px rgba(0, 102, 204, 0.15);">
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 8: Mother Subsystem -->
+        <div class="slide">
+            <div class="slide-header">
+                <h2>⸻</h2>
+                <h2>🤱🏽 Mother Subsystem</h2>
+            </div>
+            <div class="content-section">
+                <div class="content-text">
+                    <strong>Platform:</strong> Kotlin (Android App using Jetpack Compose)
+                </div>
+                <div class="content-text">
+                    <strong>Functions:</strong>
+                </div>
+                <ul class="objectives-list">
+                    <li class="cascade-item cascade-delay-1">Register and complete daily infant health questionnaires.</li>
+                    <li class="cascade-item cascade-delay-2">View automated results and receive feedback from doctors.</li>
+                    <li class="cascade-item cascade-delay-3">Trigger emergency alerts when immediate attention is needed.</li>
+                </ul>
+                <div class="content-text">
+                    <strong>User Features:</strong>
+                </div>
+                <ul class="objectives-list">
+                    <li class="cascade-item cascade-delay-4">Offline Submission: Data stored locally and synced automatically when connected.</li>
+                    <li class="cascade-item cascade-delay-5">Guided Tips: Each question includes helpful explanations.</li>
+                    <li class="cascade-item cascade-delay-6">Color Feedback: Instant display of infant status (Green = Normal, Red = Attention, Emergency = Urgent).</li>
+                </ul>
+                <div class="content-text">
+                    <img src="assets/figure 3.png" alt="Mother App Dashboard" style="max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 5px 20px rgba(0, 102, 204, 0.15);">
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 9: System Connectivity -->
+        <div class="slide">
+            <div class="slide-header">
+                <h2>⸻</h2>
+                <h2>🔄 5. System Connectivity and Operation</h2>
+            </div>
+            <div class="content-section">
+                <div class="content-text">
+                    <strong>Data Flow:</strong>
+                </div>
+                <ol class="objectives-list">
+                    <li class="cascade-item cascade-delay-1">The Mother submits a daily health assessment.</li>
+                    <li class="cascade-item cascade-delay-2">The Cloud subsystem classifies the data into Green, Red, or Emergency.</li>
+                    <li class="cascade-item cascade-delay-3">Alerts and updates are sent instantly to both the Mother and Doctor.</li>
+                    <li class="cascade-item cascade-delay-4">The Doctor reviews data and provides feedback, which updates the Cloud database.</li>
+                </ol>
+                <div class="content-text">
+                    <strong>Core Technologies Used:</strong>
+                </div>
+                <ul class="objectives-list">
+                    <li class="cascade-item cascade-delay-5">Firebase Firestore (Database)</li>
+                    <li class="cascade-item cascade-delay-6">Firebase Authentication (Security)</li>
+                    <li class="cascade-item cascade-delay-7">Firebase Cloud Functions (Processing Logic)</li>
+                    <li class="cascade-item cascade-delay-8">Firebase Cloud Messaging (Notifications)</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 10: Evaluation and Testing -->
+        <div class="slide">
+            <div class="slide-header">
+                <h2>⸻</h2>
+                <h2>🔬 6. Evaluation and Testing</h2>
+            </div>
+            <div class="content-section">
+                <div class="content-text">
+                    <strong>Testing Methodology:</strong>
+                </div>
+                <div class="content-text">
+                    Conducted 10 simulation sessions (60+ cases) using simultaneous Doctor–Mother interactions.
+                </div>
+                <div class="content-text">
+                    <strong>Environment:</strong>
+                </div>
+                <ul class="objectives-list">
+                    <li class="cascade-item cascade-delay-1">Android Studio Emulator</li>
+                    <li class="cascade-item cascade-delay-2">React.js Web Dashboard</li>
+                    <li class="cascade-item cascade-delay-3">Firebase Console Backend</li>
+                </ul>
+                <div class="content-text">
+                    <strong>Evaluation Metrics:</strong>
+                </div>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Metric</th>
+                            <th>Weight</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="cascade-item cascade-delay-4">
+                            <td>Usability</td>
+                            <td>40%</td>
+                            <td>Ease of interaction and data input.</td>
+                        </tr>
+                        <tr class="cascade-item cascade-delay-5">
+                            <td>Accuracy</td>
+                            <td>30%</td>
+                            <td>Correct classification of infant health.</td>
+                        </tr>
+                        <tr class="cascade-item cascade-delay-6">
+                            <td>Reliability</td>
+                            <td>20%</td>
+                            <td>Data consistency and synchronization.</td>
+                        </tr>
+                        <tr class="cascade-item cascade-delay-7">
+                            <td>Performance</td>
+                            <td>10%</td>
+                            <td>Speed of responses and alert delivery.</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="content-text">
+                    <strong>🧪 Tools Used:</strong> Postman, Firebase Console, Android Debug Bridge, Manual Timers, Network Throttling.
+                </div>
+                <div class="content-text">
+                    <img src="assets/visual4-testing-screenshots.jpeg" alt="Testing Environment Screenshots" style="max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 5px 20px rgba(0, 102, 204, 0.15);">
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 11: Results Summary -->
+        <div class="slide">
+            <div class="slide-header">
+                <h2>⸻</h2>
+                <h2>📊 7. Results Summary</h2>
+            </div>
+            <div class="content-section">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Metric</th>
+                            <th>Doctor</th>
+                            <th>Mother</th>
+                            <th>Cloud</th>
+                            <th>Average</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="cascade-item cascade-delay-1">
+                            <td>Usability</td>
+                            <td>94%</td>
+                            <td>95%</td>
+                            <td>92%</td>
+                            <td>94%</td>
+                        </tr>
+                        <tr class="cascade-item cascade-delay-2">
+                            <td>Accuracy</td>
+                            <td>100%</td>
+                            <td>100%</td>
+                            <td>100%</td>
+                            <td>100%</td>
+                        </tr>
+                        <tr class="cascade-item cascade-delay-3">
+                            <td>Reliability</td>
+                            <td>95%</td>
+                            <td>94%</td>
+                            <td>96%</td>
+                            <td>95%</td>
+                        </tr>
+                        <tr class="cascade-item cascade-delay-4">
+                            <td>Performance</td>
+                            <td>90%</td>
+                            <td>92%</td>
+                            <td>93%</td>
+                            <td>92%</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="content-text">
+                    <strong>Overall System Performance: 95%</strong>
+                </div>
+                <div class="content-text">
+                    <strong>Key Findings:</strong>
+                </div>
+                <ul class="objectives-list">
+                    <li class="cascade-item cascade-delay-5">Emergency alerts delivered within 1 second.</li>
+                    <li class="cascade-item cascade-delay-6">100% classification accuracy for simulated responses.</li>
+                    <li class="cascade-item cascade-delay-7">Seamless real-time synchronization between subsystems.</li>
+                    <li class="cascade-item cascade-delay-8">Offline mode validated with successful delayed syncs.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 12: Challenges and Improvements -->
+        <div class="slide">
+            <div class="slide-header">
+                <h2>⸻</h2>
+                <h2>🧩 8. Challenges and Implemented Improvements</h2>
+            </div>
+            <div class="content-section">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Challenge</th>
+                            <th>Description</th>
+                            <th>Solution</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="cascade-item cascade-delay-1">
+                            <td>Sync Delay</td>
+                            <td>2–3s delay under heavy data load</td>
+                            <td>Added Firestore indexing and local caching</td>
+                        </tr>
+                        <tr class="cascade-item cascade-delay-2">
+                            <td>No Multi-Factor Authentication</td>
+                            <td>Security risk for single login</td>
+                            <td>Integrated Google Authenticator</td>
+                        </tr>
+                        <tr class="cascade-item cascade-delay-3">
+                            <td>Limited Mother Guidance</td>
+                            <td>Users unsure how to respond to alerts</td>
+                            <td>Added tooltips and tutorial pop-ups</td>
+                        </tr>
+                        <tr class="cascade-item cascade-delay-4">
+                            <td>Scalability</td>
+                            <td>Slower multi-user performance</td>
+                            <td>Introduced data sharding and upgraded Firebase plan</td>
+                        </tr>
+                        <tr class="cascade-item cascade-delay-5">
+                            <td>Analytics Deficit</td>
+                            <td>Lack of user interaction data</td>
+                            <td>Integrated BigQuery and Amplitude</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Slide 13: Impact -->
+        <div class="slide">
+            <div class="slide-header">
+                <h2>⸻</h2>
+                <h2>🌍 9. Impact</h2>
+            </div>
+            <div class="content-section">
+                <ul class="objectives-list">
+                    <li class="cascade-item cascade-delay-1">Enables early detection of postnatal health issues.</li>
+                    <li class="cascade-item cascade-delay-2">Reduces unnecessary clinic visits and hospital congestion.</li>
+                    <li class="cascade-item cascade-delay-3">Provides reassurance and psychological support to mothers.</li>
+                    <li class="cascade-item cascade-delay-4">Advances digital healthcare accessibility in low-resource areas.</li>
+                    <li class="cascade-item cascade-delay-5">Aligns with UN SDG 3: Good Health and Well-being.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 14: Graduate Attributes -->
+        <div class="slide">
+            <div class="slide-header">
+                <h2>⸻</h2>
+                <h2>🎓 10. Graduate Attributes (UJ)</h2>
+            </div>
+            <div class="content-section">
+                <div class="architecture-grid">
+                    <div class="arch-card cascade-item cascade-delay-1">
+                        <div class="arch-icon"><i class="fas fa-brain"></i></div>
+                        <div class="arch-title">GA1 – Problem Solving</div>
+                        <div class="arch-desc">Applied engineering principles to real healthcare challenges.</div>
+                    </div>
+                    <div class="arch-card cascade-item cascade-delay-2">
+                        <div class="arch-icon"><i class="fas fa-search"></i></div>
+                        <div class="arch-title">GA4 – Investigation</div>
+                        <div class="arch-desc">Verified and tested the system through structured experimentation.</div>
+                    </div>
+                    <div class="arch-card cascade-item cascade-delay-3">
+                        <div class="arch-icon"><i class="fas fa-book-reader"></i></div>
+                        <div class="arch-title">GA9 – Independent Learning</div>
+                        <div class="arch-desc">Self-acquired skills in Firebase, Kotlin, and Cloud Messaging integration.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 15: Future Work -->
+        <div class="slide">
+            <div class="slide-header">
+                <h2>⸻</h2>
+                <h2>🧭 11. Future Work</h2>
+            </div>
+            <div class="content-section">
+                <ul class="objectives-list">
+                    <li class="cascade-item cascade-delay-1">Integrate AI-driven triage models for predictive alerts.</li>
+                    <li class="cascade-item cascade-delay-2">Extend to iOS and web dashboards for broader accessibility.</li>
+                    <li class="cascade-item cascade-delay-3">Conduct real clinical pilot testing at local hospitals.</li>
+                    <li class="cascade-item cascade-delay-4">Add voice-based interfaces for low-literacy users.</li>
+                    <li class="cascade-item cascade-delay-5">Integrate biometric infant monitoring sensors.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 16: Conclusion -->
+        <div class="slide">
+            <div class="slide-header">
+                <h2>⸻</h2>
+                <h2>🏁 12. Conclusion</h2>
+            </div>
+            <div class="content-section">
+                <div class="content-text cascade-item cascade-delay-1"
+                    style="font-size: 1.3em; text-align: center; margin-top: 20px;">
+                    The HealthPlus system proves that <span class="emphasis">affordable, cloud-driven telehealth</span>
+                    can effectively transform postnatal care in South Africa and beyond.
+                </div>
+                <div class="quote-box cascade-item cascade-delay-2">
+                    "Connecting care through innovation — keeping mothers and doctors in touch, one baby at a time."
+                </div>
+                <div class="results-grid" style="grid-template-columns: repeat(3, 1fr); margin-top: 30px;">
+                    <div class="result-card cascade-item cascade-delay-3">
+                        <div class="result-value">95%</div>
+                        <div class="result-label">Overall Performance</div>
+                    </div>
+                    <div class="result-card cascade-item cascade-delay-4">
+                        <div class="result-value">100%</div>
+                        <div class="result-label">Data Accuracy</div>
+                    </div>
+                    <div class="result-card cascade-item cascade-delay-5">
+                        <div class="result-value">&lt;1s</div>
+                        <div class="result-label">Alert Delivery Time</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 17: References -->
+        <div class="slide">
+            <div class="slide-header">
+                <h2>⸻</h2>
+                <h2>📚 13. References</h2>
+            </div>
+            <div class="content-section">
+                <div class="content-text cascade-item cascade-delay-1" style="line-height: 2;">
+                    1. South African Department of Health (2024). <em>Postnatal Care Coverage Report</em>. Government
+                    Publications.<br><br>
+                    2. Gupta, P. (2025). <em>IoT Architecture and Implementation</em>. EDUCBA Technical
+                    Publications.<br><br>
+                    3. Masaba, B. & Mmusi-Phetoe, R. (2020). Neonatal Survival in Sub-Saharan Africa. <em>Journal of
+                        Multidisciplinary Healthcare</em>, 13, 1441-1459.
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 18: Thank You -->
+        <div class="slide title-slide">
+            <div class="title-slide-content">
+                <div class="logo-container cascade-item cascade-delay-1">
+                    <img src="assets/thank-you-image.png" alt="Thank You">
+                </div>
+                <div class="text-container">
+                    <div class="main-title cascade-item cascade-delay-2" style="font-size: 3.5em;">Thank You</div>
+                    <div class="subtitle cascade-item cascade-delay-3">Questions & Discussion</div>
+                    <div class="institution cascade-item cascade-delay-4" style="margin-top: 50px;">
+                        HealthPlus (Help+)<br>
+                        University of Johannesburg<br>
+                        Department of Electrical and Electronic Engineering
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fixed Navigation Container -->
+    <div class="nav-container">
+        <div class="slide-counter">
+            <span id="currentSlide">1</span> / <span id="totalSlides">18</span>
+        </div>
+        <div class="nav-buttons">
+            <button class="nav-btn" onclick="previousSlide()">
+                <i class="fas fa-chevron-left"></i> Previous
+            </button>
+            <button class="nav-btn" onclick="nextSlide()">
+                Next <i class="fas fa-chevron-right"></i>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let currentSlideIndex = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+
+        document.getElementById('totalSlides').textContent = totalSlides;
+
+        function showSlide(index) {
+            slides.forEach(slide => {
+                slide.classList.remove('active');
+            });
+
+            slides[index].classList.add('active');
+            document.getElementById('currentSlide').textContent = index + 1;
+
+            // Redraw chart when metrics slide becomes active
+            if (index === 8) {
+                setTimeout(drawMetricsChart, 300);
+            }
+        }
+
+        function nextSlide() {
+            currentSlideIndex = (currentSlideIndex + 1) % totalSlides;
+            showSlide(currentSlideIndex);
+        }
+
+        function previousSlide() {
+            currentSlideIndex = (currentSlideIndex - 1 + totalSlides) % totalSlides;
+            showSlide(currentSlideIndex);
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                e.preventDefault();
+                nextSlide();
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                previousSlide();
+            }
+        });
+
+        // Draw Metrics Chart
+        function drawMetricsChart() {
+            const ctx = document.getElementById('metricsChart');
+            if (!ctx) return;
+
+            // Destroy existing chart if it exists
+            if (window.metricsChartInstance) {
+                window.metricsChartInstance.destroy();
+            }
+
+            window.metricsChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Doctor Web App', 'Mother Mobile App', 'Cloud Backend', 'System Average'],
+                    datasets: [
+                        {
+                            label: 'Usability (%)',
+                            data: [94, 95, 92, 94],
+                            backgroundColor: '#0066CC',
+                            borderRadius: 8
+                        },
+                        {
+                            label: 'Accuracy (%)',
+                            data: [100, 100, 100, 100],
+                            backgroundColor: '#4A90E2',
+                            borderRadius: 8
+                        },
+                        {
+                            label: 'Reliability (%)',
+                            data: [95, 94, 96, 95],
+                            backgroundColor: '#00A3E0',
+                            borderRadius: 8
+                        },
+                        {
+                            label: 'Performance (%)',
+                            data: [90, 92, 93, 92],
+                            backgroundColor: '#003D7A',
+                            borderRadius: 8
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Subsystem Performance Metrics Comparison',
+                            font: { size: 18, weight: 'bold' },
+                            color: '#0066CC',
+                            padding: 15
+                        },
+                        legend: {
+                            display: true,
+                            position: 'bottom',
+                            labels: {
+                                font: { size: 12 },
+                                padding: 12,
+                                color: '#1a1a1a'
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: {
+                                font: { size: 11, weight: 'bold' },
+                                color: '#1a1a1a'
+                            }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            grid: { color: '#E8F4F8' },
+                            ticks: {
+                                font: { size: 11 },
+                                color: '#1a1a1a',
+                                callback: function (value) {
+                                    return value + '%';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Initialize
+        showSlide(0);
+    </script>
+</body>
+
+</html>
